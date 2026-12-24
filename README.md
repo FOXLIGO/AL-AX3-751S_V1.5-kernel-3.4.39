@@ -42,6 +42,9 @@ Custom ultra-lean, ABI-compatible **Linux `3.4.39`** kernel (`FoxyKernel@FOXY-OS
 - `ro.sw.embeded.telephony=true` (fixes `About Tablet` `DeviceInfoSettings.onCreate:140` crash)
 - Custom Fox `bootlogo.bmp` & `bootanimation.zip`, 10 FOXY wallpapers in `/system/media/wallpapers/`
 
-## Release Asset (`v5.1-foxy-kernel`)
-- `boot_custom_v5.fex` (`14,141,440` bytes)
-- SHA-256: `0a21c3c4a638aceaa51efb4cfb03434721f0796c0a650a4eee248c1e66218dbf`
+## Releases & Downloads
+- **Final Golden Firmware (`FOXY-OS-v1.0.1`):** https://github.com/FOXLIGO/AL-AX3-751S_V1.5-kernel-3.4.39/releases/tag/FOXY-OS-v1.0.1
+  - Asset: `FOXY-OS-FINAL-v1.0.1.zip` (`244,440,147` B / `233.12 MB`) — SHA-256: `2a266bf216c83bedc085f23e376d6111d576dafe8209b72fd967de2414681e68`
+  - Extracted `.img`: `FOXY-OS-FINAL-v1.0.1.img` (`498,368,512` B / `475.28 MB`) — SHA-256: `bf78f88f4ef26e17d0e7a4430807ed83be6ad218a9fdfa4a68bb62e3e6ed79f9`
+- **Kernel Only (`v5.1-foxy-kernel`):** https://github.com/FOXLIGO/AL-AX3-751S_V1.5-kernel-3.4.39/releases/tag/v5.1-foxy-kernel
+  - Asset: `boot_custom_v5.fex` (`14,141,440` B) — SHA-256: `0a21c3c4a638aceaa51efb4cfb03434721f0796c0a650a4eee248c1e66218dbf`
