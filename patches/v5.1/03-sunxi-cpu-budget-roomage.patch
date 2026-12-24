@@ -1,0 +1,31 @@
+--- drivers/thermal/sunxi-cpu-budget-cooling.c.v4_backup	2026-12-25 01:19:44.491095300 +0530
++++ drivers/thermal/sunxi-cpu-budget-cooling.c	2026-12-25 01:19:44.519547900 +0530
+@@ -289,7 +289,7 @@
+ 	cdev = platform_get_drvdata(pdev);
+     if((!cdev) || (!cdev->devdata))
+         return ret;
+-    sscanf(buf,"%u %u %u %u %u %u %u %u\n",
++    if (sscanf(buf,"%u %u %u %u %u %u %u %u\n",
+                       &roomage_data[0],
+                       &roomage_data[1],
+                       &roomage_data[2],
+@@ -297,7 +297,9 @@
+                       &roomage_data[4],
+                       &roomage_data[5],
+                       &roomage_data[6],
+-                      &roomage_data[7]);
++                      &roomage_data[7]) != 8)
++        return -EINVAL;
++    pr_info("sunxi_budget_cooling: roomage updated roof=%u cores=%u\n", roomage_data[4], roomage_data[5]);
+ 	bdevice= (struct cpu_budget_cooling_device *)cdev->devdata;
+     spin_lock_irqsave(&bdevice->lock, flags);
+ 	bdevice->cluster0_freq_floor = roomage_data[0];
+@@ -315,7 +317,7 @@
+     return count;
+ }
+ 
+-static DEVICE_ATTR(roomage, 0644,sunxi_cpu_budget_roomage_show, sunxi_cpu_budget_roomage_store);
++static DEVICE_ATTR(roomage, 0666,sunxi_cpu_budget_roomage_show, sunxi_cpu_budget_roomage_store);
+ static DEVICE_ATTR(online, 0644,sunxi_cpu_budget_online_show, sunxi_cpu_budget_online_store);
+ static DEVICE_ATTR(present, 0444,sunxi_cpu_budget_present_show, NULL);
+ 

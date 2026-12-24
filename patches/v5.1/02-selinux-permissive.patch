@@ -1,0 +1,12 @@
+--- security/selinux/selinuxfs.c.v4_backup	2026-12-25 01:19:44.533803400 +0530
++++ security/selinux/selinuxfs.c	2026-12-25 01:19:44.563682900 +0530
+@@ -167,6 +167,9 @@
+ 	if (sscanf(page, "%d", &new_value) != 1)
+ 		goto out;
+ 
++	/* A33 Custom V5: force SELinux Permissive (zero CRC/ABI impact) */
++	new_value = 0;
++
+ 	if (new_value != selinux_enforcing) {
+ 		length = task_has_security(current, SECURITY__SETENFORCE);
+ 		if (length)

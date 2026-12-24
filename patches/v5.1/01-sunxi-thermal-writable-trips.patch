@@ -1,0 +1,49 @@
+--- drivers/thermal/sunxi-thermal.c.v4_backup	2026-12-25 01:01:01.161557300 +0530
++++ drivers/thermal/sunxi-thermal.c	2026-12-25 01:01:01.193400000 +0530
+@@ -178,6 +178,29 @@
+ 	return 0;
+ }
+ 
++/* Set trip temperature callback functions for thermal zone (V5) */
++static int sunxi_ths_set_trip_temp(struct thermal_zone_device *thermal, int trip,
++				unsigned long temp)
++{
++	struct sunxi_thermal_zone *ths_zone = thermal->devdata;
++
++	if ((trip < 0) || (trip > ths_zone->sunxi_ths_sensor_conf->trip_data->trip_count-1))
++		return -EINVAL;
++
++	/* Never allow modifying critical trip (>= 2, 110 C shutdown) */
++	if (trip >= 2)
++		return -EPERM;
++
++	/* Enforce safe raw Celsius range: 50..100 C */
++	if ((temp < 50) || (temp > 100))
++		return -EINVAL;
++
++	ths_zone->sunxi_ths_sensor_conf->trip_data->trip_val[trip] = (int)temp;
++	pr_info("sunxi_ths: trip_point_%d_temp updated to %lu C\n", trip, temp);
++
++	return 0;
++}
++
+ /* Get critical temperature callback functions for thermal zone */
+ static int sunxi_ths_get_crit_temp(struct thermal_zone_device *thermal,
+ 				unsigned long *temp)
+@@ -346,6 +369,7 @@
+ 	.set_mode = sunxi_ths_set_mode,
+ 	.get_trip_type = sunxi_ths_get_trip_type,
+ 	.get_trip_temp = sunxi_ths_get_trip_temp,
++	.set_trip_temp = sunxi_ths_set_trip_temp,
+ 	.get_crit_temp = sunxi_ths_get_crit_temp,
+ };
+ 
+@@ -369,7 +393,7 @@
+ 	int ret = 0;
+     ths_zone->ptrend =  kzalloc(sizeof(struct sunxi_thermal_zone_trend_info),GFP_KERNEL);
+ 	ths_zone->therm_dev = thermal_zone_device_register(ths_zone->name,
+-		ths_zone->sunxi_ths_sensor_conf->trip_data->trip_count, 0, ths_zone, &sunxi_ths_dev_ops, NULL, 0,
++		ths_zone->sunxi_ths_sensor_conf->trip_data->trip_count, 0x3, ths_zone, &sunxi_ths_dev_ops, NULL, 0,
+ 		IDLE_INTERVAL);
+ 
+ 	if (IS_ERR(ths_zone->therm_dev)) {
