@@ -43,7 +43,8 @@ Custom ultra-lean, ABI-compatible **Linux `3.4.39`** kernel (`FoxyKernel@FOXY-OS
 - Custom Fox `bootlogo.bmp` & `bootanimation.zip`, 10 FOXY wallpapers in `/system/media/wallpapers/`
 
 ## Releases & Downloads
-- **Final Golden Firmware (`FOXY-OS-v1.0.1`):** https://github.com/FOXLIGO/AL-AX3-751S_V1.5-kernel-3.4.39/releases/tag/FOXY-OS-v1.0.1
+- **Final Golden Firmware (`v1.0.1` — Custom ROM Repo):** https://github.com/FOXLIGO/AL-AX3-751S_V1.5-A33-CustomOS/releases/tag/v1.0.1
+- **Final Golden Firmware (Mirror on Kernel Repo):** https://github.com/FOXLIGO/AL-AX3-751S_V1.5-kernel-3.4.39/releases/tag/FOXY-OS-v1.0.1
   - Asset: `FOXY-OS-FINAL-v1.0.1.zip` (`244,440,147` B / `233.12 MB`) — SHA-256: `2a266bf216c83bedc085f23e376d6111d576dafe8209b72fd967de2414681e68`
   - Extracted `.img`: `FOXY-OS-FINAL-v1.0.1.img` (`498,368,512` B / `475.28 MB`) — SHA-256: `bf78f88f4ef26e17d0e7a4430807ed83be6ad218a9fdfa4a68bb62e3e6ed79f9`
 - **Kernel Only (`v5.1-foxy-kernel`):** https://github.com/FOXLIGO/AL-AX3-751S_V1.5-kernel-3.4.39/releases/tag/v5.1-foxy-kernel
