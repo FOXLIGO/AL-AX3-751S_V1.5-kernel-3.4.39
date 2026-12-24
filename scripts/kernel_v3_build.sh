@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
 set -e
+# Primary kernel source: own fork (fallback: upstream allwinner-zh)
+if [ ! -d ~/a33-kernel-build/linux-3.4/.git ]; then
+    mkdir -p ~/a33-kernel-build
+    git clone --depth=1 https://github.com/FOXLIGO/linux-3.4-sunxi.git ~/a33-kernel-build/linux-3.4 || \
+    git clone --depth=1 https://github.com/allwinner-zh/linux-3.4-sunxi.git ~/a33-kernel-build/linux-3.4
+fi
 cd ~/a33-kernel-build/linux-3.4
 TC="$HOME/a33-kernel-build/arm-eabi-4.8/bin/arm-eabi-"
 echo "TOOLCHAIN: $(${TC}gcc --version | head -n 1)"

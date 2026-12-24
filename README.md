@@ -49,8 +49,10 @@ git -c http.version=HTTP/1.1 clone --depth=1 -b lollipop-mr1-release \
   ~/a33-kernel-build/arm-eabi-4.8
 ```
 
-### 3. Clone `allwinner-zh/linux-3.4-sunxi`
+### 3. Clone `linux-3.4-sunxi` (own fork primary, upstream fallback)
 ```bash
+git clone --depth=1 https://github.com/FOXLIGO/linux-3.4-sunxi.git \
+  ~/a33-kernel-build/linux-3.4 || \
 git clone --depth=1 https://github.com/allwinner-zh/linux-3.4-sunxi.git \
   ~/a33-kernel-build/linux-3.4
 cd ~/a33-kernel-build/linux-3.4
