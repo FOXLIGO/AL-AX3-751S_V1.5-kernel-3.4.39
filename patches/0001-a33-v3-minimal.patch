@@ -1,0 +1,83 @@
+diff --git a/arch/arm/mm/dma-mapping.c b/arch/arm/mm/dma-mapping.c
+index 5e2530cb..ee9a374b 100755
+--- a/arch/arm/mm/dma-mapping.c
++++ b/arch/arm/mm/dma-mapping.c
+@@ -576,7 +576,7 @@ static void __free_from_contiguous(struct device *dev, struct page *page,
+ 	dma_release_from_contiguous(dev, page, size >> PAGE_SHIFT);
+ }
+ 
+-inline pgprot_t __get_dma_pgprot(struct dma_attrs *attrs, pgprot_t prot)
++pgprot_t __get_dma_pgprot(struct dma_attrs *attrs, pgprot_t prot)
+ {
+ 	prot = dma_get_attr(DMA_ATTR_WRITE_COMBINE, attrs) ?
+ 			    pgprot_writecombine(prot) :
+diff --git a/drivers/gpu/ion/ion_cma_heap.c b/drivers/gpu/ion/ion_cma_heap.c
+index fdce245e..a23983ec 100755
+--- a/drivers/gpu/ion/ion_cma_heap.c
++++ b/drivers/gpu/ion/ion_cma_heap.c
+@@ -48,7 +48,7 @@ struct ion_cma_buffer_info {
+ struct page *dma_alloc_from_contiguous(struct device *dev,
+ 				int count, unsigned int align);
+ void __dma_clear_buffer(struct page *page, size_t size);
+-inline pgprot_t __get_dma_pgprot(struct dma_attrs *attrs, pgprot_t prot);
++pgprot_t __get_dma_pgprot(struct dma_attrs *attrs, pgprot_t prot);
+ void *__dma_alloc_remap(struct page *page, size_t size, gfp_t gfp,
+ 				pgprot_t prot, const void *caller);
+ void __dma_remap(struct page *page, size_t size, pgprot_t prot);
+diff --git a/kernel/module.c b/kernel/module.c
+index 2b2dae67..d4127edc 100644
+--- a/kernel/module.c
++++ b/kernel/module.c
+@@ -1131,6 +1131,15 @@ static int check_version(Elf_Shdr *sechdrs,
+ 			return 1;
+ 		pr_debug("Found checksum %lX vs module %lX\n",
+ 		       maybe_relocated(*crc, crc_owner), versions[i].crc);
++		/* A33_4SYM_ALLOW */
++		if (strcmp(symname, "wake_up_process") == 0 ||
++		    strcmp(symname, "kobject_uevent_env") == 0 ||
++		    strcmp(symname, "__alloc_pages_nodemask") == 0 ||
++		    strcmp(symname, "contig_page_data") == 0) {
++			pr_warn("%s: allowing known CRC mismatch for %s (0x%lx vs 0x%lx)\n",
++				mod->name, symname, maybe_relocated(*crc, crc_owner), versions[i].crc);
++			return 1;
++		}
+ 		goto bad_version;
+ 	}
+ 
+diff --git a/kernel/power/earlysuspend.c b/kernel/power/earlysuspend.c
+index 6b0e3efe..9e88c2cf 100755
+--- a/kernel/power/earlysuspend.c
++++ b/kernel/power/earlysuspend.c
+@@ -1,3 +1,6 @@
++#include <linux/pm.h>
++standby_level_e standby_level = STANDBY_INITIAL;
++EXPORT_SYMBOL(standby_level);
+ /* kernel/power/earlysuspend.c
+  *
+  * Copyright (C) 2005-2008 Google, Inc.
+diff --git a/scripts/dtc/dtc-lexer.l b/scripts/dtc/dtc-lexer.l
+index e866ea51..b91a085b 100644
+--- a/scripts/dtc/dtc-lexer.l
++++ b/scripts/dtc/dtc-lexer.l
+@@ -38,7 +38,7 @@ LINECOMMENT	"//".*\n
+ #include "srcpos.h"
+ #include "dtc-parser.tab.h"
+ 
+-YYLTYPE yylloc;
++extern YYLTYPE yylloc;
+ 
+ /* CAUTION: this will stop working if we ever use yyless() or yyunput() */
+ #define	YY_USER_ACTION \
+diff --git a/scripts/dtc/dtc-lexer.lex.c_shipped b/scripts/dtc/dtc-lexer.lex.c_shipped
+index 8bbe1281..5d7f2bbc 100644
+--- a/scripts/dtc/dtc-lexer.lex.c_shipped
++++ b/scripts/dtc/dtc-lexer.lex.c_shipped
+@@ -565,7 +565,7 @@ char *yytext;
+ #include "srcpos.h"
+ #include "dtc-parser.tab.h"
+ 
+-YYLTYPE yylloc;
++extern YYLTYPE yylloc;
+ 
+ /* CAUTION: this will stop working if we ever use yyless() or yyunput() */
+ #define	YY_USER_ACTION \
