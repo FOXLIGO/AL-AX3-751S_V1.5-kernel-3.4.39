@@ -1,0 +1,46 @@
+FoxyKernel V12 Extreme OC - Fixed Mali & DVFS Report
+Date: 2026-12-28
+Status: ONLINE, STABLE, COOL (Booted in 23s)
+
+============================================================
+1. MALI_OC_V12_FIXED.KO (GPU OC: 456 / 504 MHz) - PASS
+============================================================
+Exact disp.ko CRC: 0x7ae5ea38 (sunxi_get_fb_addr_para)
+Build output:      e:\tab work\builds\mali_oc_v12_fixed.ko
+Size:              313,379 bytes
+SHA256:            0428fd31f2467107db49e8081ec93f527fbec5810b951a09e09bcce1e8c8d10b
+Modversions check: 0x7ae5ea38 sunxi_get_fb_addr_para (EXACT MATCH)
+
+Live lsmod & dmesg:
+  mali 199200 0 - Live 0x00000000 (O)
+  disp 995816 2 mali,lcd, Live 0x00000000
+  <6>[    3.248295] Get mali parameter successfully
+  <6>[    3.248715] Init Mali gpu successfully
+  <4>[    3.250203] Mali: Mali device driver loaded
+
+GPU freq_table: 128 / 252 / 456 / 504 MHz (script_parser 384/408 MHz cap bypassed)
+
+============================================================
+2. SCRIPT0.BIN [dvfs_table] & CPU 1536 MHz STRESS TEST
+============================================================
+Backup:            e:\tab work\backup\script0.bin.before_dvfs_oc
+Compiled file:     e:\tab work\work\script0_552_cpu1536.bin
+Size:              46,492 bytes
+SHA256:            609b4befe451c97eb7abb409239386df4423d5517aeb3b734b2f65b592e29cf9
+/dev/block/nanda/script0.bin read-back SHA256: EXACT MATCH
+
+4-core CPU stress test (roomage set to 1536000):
+  Sample 1: 1344000 kHz | 48 C
+  Sample 2: 1344000 kHz | 48 C
+  Sample 3: 1344000 kHz | 47 C
+Result:
+  Still clamped to 1344000 kHz under load (super cool, ZERO crashes).
+  Cap is coming from ARISC / thermal driver default roof (1344000).
+Restored:
+  roomage & scaling_max_freq -> 1440000
+
+============================================================
+3. RAM & DEEP SLEEP CONFIRMATION
+============================================================
+DDR3 RAM:   cur_freq=552000, max_freq=552000, scaling_max_freq=552000 (PASS)
+wake_lock:  empty (foxy_no_deep_sleep absent, deep sleep intact - PASS)

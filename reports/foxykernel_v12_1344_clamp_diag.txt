@@ -1,0 +1,42 @@
+FoxyKernel V12 OC - 1344 MHz Clamp Read-Only Diagnostic Report
+Date: 2026-12-28
+Status: ROOT CAUSE FOUND (100% READ-ONLY)
+
+============================================================
+1. LIVE TABLET OUTPUT
+============================================================
+cpuinfo_max_freq:                1536000
+scaling_max_freq:                1440000
+scaling_cur_freq:                1440000 (live!)
+sunxi-budget-cooling/roomage:    roomage:0,0,0,0,1344000,4,-1,0
+sunxi-budget-cooling/online:
+  index: 0, online:1, c0freq:1344000, c0nums:4, c1freq:-1, c1nums:0, gputhrottle:0
+  index: 1, online:1, c0freq:1200000, c0nums:4, c1freq:-1, c1nums:0, gputhrottle:0
+  index: 2, online:1, c0freq:1008000, c0nums:4, c1freq:-1, c1nums:0, gputhrottle:0
+  index: 3, online:1, c0freq:648000,  c0nums:4, c1freq:-1, c1nums:0, gputhrottle:0
+
+dmesg:
+  [ARISC] :sunxi-arisc driver v1.02 startup succeeded
+  Zero arisc_dvfs_set_cpufreq errors.
+
+============================================================
+2. EXACT SOURCE OF THE 1344000 CLAMP
+============================================================
+1. script0.bin [cooler_table] (line 271):
+     cooler0 = "1344000 4 4294967295 0"
+
+2. drivers/thermal/sunxi-cpu-budget-cooling.c (line 45, fallback default):
+     {1,1344000,4,INVALID_FREQ,0},
+
+ARISC is NOT rejecting 1440/1536 MHz. Whenever sunxi-budget-cooling
+evaluates cooling state 0 (index: 0), it enforces c0freq:1344000.
+
+============================================================
+3. FIX NEEDED (NO PHOENIXSUIT REQUIRED)
+============================================================
+Update /dev/block/nanda/script0.bin [cooler_table]:
+  cooler0 = "1344000 4 4294967295 0"
+  ->
+  cooler0 = "1536000 4 4294967295 0"
+Then reboot to unlock true 1440 / 1536 MHz under 4-core load.
+(Optionally also update line 45 of sunxi-cpu-budget-cooling.c.)

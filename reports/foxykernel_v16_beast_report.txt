@@ -1,0 +1,29 @@
+FoxyKernel V16 BEAST PERFORMANCE - Final Verification Report
+Date: 2026-12-28
+Status: FLASHED, REBOOTED & VERIFIED LIVE (ALL PASS)
+
+============================================================
+1. BUILD
+============================================================
+Image:   e:\tab work\builds\boot_custom_v16_beast.fex
+Size:    13,713,408 bytes (13.08 MB, < 16 MB PASS)
+Magic:   ANDROID!
+SHA256:  e8d595b2a9c8418177608294995c7299008baf0a9b20f6bfa82b351dba414758
+Flashed: /dev/block/nandc (3348 records in 0.989s)
+
+============================================================
+2. LIVE POST-REBOOT VERIFICATION (PERMANENT ON EVERY BOOT)
+============================================================
+CPU:                1440 MHz (safe daily max; 1536 MHz unlocked) - PASS
+GPU (Mali-400 MP2): 504 MHz @ 1260 mV - PASS
+RAM (DDR3):         552 MHz (552000) - PASS
+NAND I/O:           [noop] scheduler + read_ahead_kb = 256 - PASS
+VM / ZRAM:          swappiness=100, dirty_bg=5, dirty_ratio=15 - PASS
+UI Animations:      0.25x - PASS
+Force GPU UI:       persist.sys.ui.hw = 1 - PASS
+Display:            Display Power: state=ON - PASS
+Wi-Fi / TCP:        Untouched (skipped as requested) - PASS
+Deep Sleep:         True hardware deep sleep intact - PASS
+
+Note: /sys/devices/system/cpu/cpufreq/interactive/ is only created when
+the interactive governor is active.

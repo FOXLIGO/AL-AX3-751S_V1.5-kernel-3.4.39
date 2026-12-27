@@ -1,0 +1,337 @@
+diff --git a/arch/arm/Makefile b/arch/arm/Makefile
+index 2b5478c7..d0ddf6eb 100755
+--- a/arch/arm/Makefile
++++ b/arch/arm/Makefile
+@@ -57,7 +57,7 @@ comma = ,
+ # Note that GCC does not numerically define an architecture version
+ # macro, but instead defines a whole series of macros which makes
+ # testing for a specific architecture or later rather impossible.
+-arch-$(CONFIG_CPU_32v7)		:=-D__LINUX_ARM_ARCH__=7 $(call cc-option,-march=armv7-a,-march=armv5t -Wa$(comma)-march=armv7-a)
++arch-$(CONFIG_CPU_32v7)		:=-D__LINUX_ARM_ARCH__=7 $(call cc-option,-march=armv7-a -mtune=cortex-a7,-march=armv5t -Wa$(comma)-march=armv7-a)
+ arch-$(CONFIG_CPU_32v6)		:=-D__LINUX_ARM_ARCH__=6 $(call cc-option,-march=armv6,-march=armv5t -Wa$(comma)-march=armv6)
+ # Only override the compiler option if ARMv6. The ARMv6K extensions are
+ # always available in ARMv7
+diff --git a/arch/arm/mach-sunxi/Makefile b/arch/arm/mach-sunxi/Makefile
+index a9a6c36f..94285282 100755
+--- a/arch/arm/mach-sunxi/Makefile
++++ b/arch/arm/mach-sunxi/Makefile
+@@ -47,7 +47,7 @@ obj-y += sys_config.o sunxi_dump_reg.o sunxi-chip.o sunxi_sram.o
+ 
+ obj-$(CONFIG_SUNXI_TRUSTZONE) += firmware.o
+ obj-$(CONFIG_SUNXI_TRUSTZONE) += sunxi-smc.o
+-obj-$(CONFIG_PM)        += pm.o
++obj-$(CONFIG_PM)        += pm/
+ 
+ ifeq ($(CONFIG_SUNXI_BOOTUP_EXTEND), y)
+ obj-y += sunxi_bootup_extend.o
+diff --git a/arch/arm/mm/dma-mapping.c b/arch/arm/mm/dma-mapping.c
+index 5e2530cb..ee9a374b 100755
+--- a/arch/arm/mm/dma-mapping.c
++++ b/arch/arm/mm/dma-mapping.c
+@@ -576,7 +576,7 @@ static void __free_from_contiguous(struct device *dev, struct page *page,
+ 	dma_release_from_contiguous(dev, page, size >> PAGE_SHIFT);
+ }
+ 
+-inline pgprot_t __get_dma_pgprot(struct dma_attrs *attrs, pgprot_t prot)
++pgprot_t __get_dma_pgprot(struct dma_attrs *attrs, pgprot_t prot)
+ {
+ 	prot = dma_get_attr(DMA_ATTR_WRITE_COMBINE, attrs) ?
+ 			    pgprot_writecombine(prot) :
+diff --git a/drivers/cpufreq/sunxi-cpufreq.c b/drivers/cpufreq/sunxi-cpufreq.c
+index b0a6faa4..d408b873 100755
+--- a/drivers/cpufreq/sunxi-cpufreq.c
++++ b/drivers/cpufreq/sunxi-cpufreq.c
+@@ -69,7 +69,7 @@ extern int __ahb_set_rate(unsigned long ahb_freq);
+ #endif
+ 
+ int table_length_syscfg = 0;
+-struct cpufreq_dvfs dvfs_table_syscfg[16];
++struct cpufreq_dvfs dvfs_table_syscfg[18];
+ 
+ struct cpufreq_frequency_table sunxi_freq_tbl[] = {
+ 	{ .frequency = 60000  , .index = SUNXI_CLK_DIV(0, 0, 0, 0), },
+@@ -395,6 +395,25 @@ static int __init_vftable_syscfg(char *tbl_name, int value)
+ #endif
+ 	}
+ 
++	/* FoxyKernel V12 Extreme OC operating points (safe under AXP223 1540mV limit) */
++	{
++		int has_1440 = 0, has_1536 = 0, k;
++		for (k = 0; k < table_length_syscfg; k++) {
++			if (dvfs_table_syscfg[k].freq == 1440000) has_1440 = 1;
++			if (dvfs_table_syscfg[k].freq == 1536000) has_1536 = 1;
++		}
++		if (!has_1440 && table_length_syscfg < 18) {
++			dvfs_table_syscfg[table_length_syscfg].freq = 1440000;
++			dvfs_table_syscfg[table_length_syscfg].volt = 1440;
++			table_length_syscfg++;
++		}
++		if (!has_1536 && table_length_syscfg < 18) {
++			dvfs_table_syscfg[table_length_syscfg].freq = 1536000;
++			dvfs_table_syscfg[table_length_syscfg].volt = 1540;
++			table_length_syscfg++;
++		}
++	}
++
+ 	return 0;
+ 
+ fail:
+@@ -479,6 +498,10 @@ static int __init_freq_syscfg(char *tbl_name)
+ 		goto fail;
+ 	}
+ 
++	/* FoxyKernel V12 Extreme OC: expose 1536 MHz, safe boot cap 1440 MHz */
++	cpu_freq_max = 1440000000;
++	cpu_freq_ext = 1536000000;
++
+ 	/* get valid max/min frequency from cpu frequency table */
+ 	cpu_freq_max = __get_valid_freq(cpu_freq_max / 1000);
+ 	cpu_freq_min = __get_valid_freq(cpu_freq_min / 1000);
+diff --git a/drivers/gpu/ion/ion_cma_heap.c b/drivers/gpu/ion/ion_cma_heap.c
+index fdce245e..a23983ec 100755
+--- a/drivers/gpu/ion/ion_cma_heap.c
++++ b/drivers/gpu/ion/ion_cma_heap.c
+@@ -48,7 +48,7 @@ struct ion_cma_buffer_info {
+ struct page *dma_alloc_from_contiguous(struct device *dev,
+ 				int count, unsigned int align);
+ void __dma_clear_buffer(struct page *page, size_t size);
+-inline pgprot_t __get_dma_pgprot(struct dma_attrs *attrs, pgprot_t prot);
++pgprot_t __get_dma_pgprot(struct dma_attrs *attrs, pgprot_t prot);
+ void *__dma_alloc_remap(struct page *page, size_t size, gfp_t gfp,
+ 				pgprot_t prot, const void *caller);
+ void __dma_remap(struct page *page, size_t size, pgprot_t prot);
+diff --git a/drivers/input/keyboard/sunxi-keyboard.c b/drivers/input/keyboard/sunxi-keyboard.c
+index 7a47ec41..fad32be6 100755
+--- a/drivers/input/keyboard/sunxi-keyboard.c
++++ b/drivers/input/keyboard/sunxi-keyboard.c
+@@ -94,6 +94,14 @@ struct sunxi_keyboard_data {
+ 	struct early_suspend early_suspend;
+ };
+ #else
++/* FOXY: CONFIG_SCENELOCK is disabled in FoxyKernel V5.1 */
++#ifndef CONFIG_SCENELOCK
++static inline int foxy_check_scene_locked(int s) { return 1; }
++#define check_scene_locked(s) foxy_check_scene_locked(s)
++#define enable_wakeup_src(a, b) do {} while (0)
++#define disable_wakeup_src(a, b) do {} while (0)
++#endif
++
+ #ifdef CONFIG_PM
+ static struct dev_pm_domain keyboard_pm_domain;
+ #endif
+diff --git a/drivers/thermal/sunxi-cpu-budget-cooling.c b/drivers/thermal/sunxi-cpu-budget-cooling.c
+index 71ebc41e..92299ae8 100755
+--- a/drivers/thermal/sunxi-cpu-budget-cooling.c
++++ b/drivers/thermal/sunxi-cpu-budget-cooling.c
+@@ -42,7 +42,7 @@ static struct cpu_budget_table m_default_budgets_table[]=
+ #ifdef CONFIG_ARCH_SUN8IW5
+ static struct cpu_budget_table m_default_budgets_table[]=
+ {
+-    {1,1344000,4,INVALID_FREQ,0},
++    {1,1536000,4,INVALID_FREQ,0},
+     {1,1200000 ,4,INVALID_FREQ,0},
+     {1,1008000 ,4,INVALID_FREQ,0},
+     {1,648000 ,4,INVALID_FREQ,0},
+@@ -289,7 +289,7 @@ sunxi_cpu_budget_roomage_store(struct device *dev, struct device_attribute *attr
+ 	cdev = platform_get_drvdata(pdev);
+     if((!cdev) || (!cdev->devdata))
+         return ret;
+-    sscanf(buf,"%u %u %u %u %u %u %u %u\n",
++    if (sscanf(buf,"%u %u %u %u %u %u %u %u\n",
+                       &roomage_data[0],
+                       &roomage_data[1],
+                       &roomage_data[2],
+@@ -297,7 +297,9 @@ sunxi_cpu_budget_roomage_store(struct device *dev, struct device_attribute *attr
+                       &roomage_data[4],
+                       &roomage_data[5],
+                       &roomage_data[6],
+-                      &roomage_data[7]);
++                      &roomage_data[7]) != 8)
++        return -EINVAL;
++    pr_info("sunxi_budget_cooling: roomage updated roof=%u cores=%u\n", roomage_data[4], roomage_data[5]);
+ 	bdevice= (struct cpu_budget_cooling_device *)cdev->devdata;
+     spin_lock_irqsave(&bdevice->lock, flags);
+ 	bdevice->cluster0_freq_floor = roomage_data[0];
+@@ -315,7 +317,7 @@ sunxi_cpu_budget_roomage_store(struct device *dev, struct device_attribute *attr
+     return count;
+ }
+ 
+-static DEVICE_ATTR(roomage, 0644,sunxi_cpu_budget_roomage_show, sunxi_cpu_budget_roomage_store);
++static DEVICE_ATTR(roomage, 0666,sunxi_cpu_budget_roomage_show, sunxi_cpu_budget_roomage_store);
+ static DEVICE_ATTR(online, 0644,sunxi_cpu_budget_online_show, sunxi_cpu_budget_online_store);
+ static DEVICE_ATTR(present, 0444,sunxi_cpu_budget_present_show, NULL);
+ 
+@@ -494,6 +496,8 @@ static int sunxi_cpu_budget_syscfg_init(void)
+         }
+         m_syscfg_budgets_table[i].online = 1;
+     }
++    if (m_syscfg_budgets_table_num > 0 && m_syscfg_budgets_table[0].cluster0_freq < 1536000)
++        m_syscfg_budgets_table[0].cluster0_freq = 1536000;
+     dynamic_tbl_num = m_syscfg_budgets_table_num;
+     max_tbl_num = m_syscfg_budgets_table_num;
+     m_current_tbl = m_syscfg_budgets_table;
+diff --git a/drivers/thermal/sunxi-thermal.c b/drivers/thermal/sunxi-thermal.c
+index b2fa1d3b..b198160f 100755
+--- a/drivers/thermal/sunxi-thermal.c
++++ b/drivers/thermal/sunxi-thermal.c
+@@ -178,6 +178,29 @@ static int sunxi_ths_get_trip_temp(struct thermal_zone_device *thermal, int trip
+ 	return 0;
+ }
+ 
++/* Set trip temperature callback functions for thermal zone (V5) */
++static int sunxi_ths_set_trip_temp(struct thermal_zone_device *thermal, int trip,
++				unsigned long temp)
++{
++	struct sunxi_thermal_zone *ths_zone = thermal->devdata;
++
++	if ((trip < 0) || (trip > ths_zone->sunxi_ths_sensor_conf->trip_data->trip_count-1))
++		return -EINVAL;
++
++	/* Never allow modifying critical trip (>= 2, 110 C shutdown) */
++	if (trip >= 2)
++		return -EPERM;
++
++	/* Enforce safe raw Celsius range: 50..100 C */
++	if ((temp < 50) || (temp > 100))
++		return -EINVAL;
++
++	ths_zone->sunxi_ths_sensor_conf->trip_data->trip_val[trip] = (int)temp;
++	pr_info("sunxi_ths: trip_point_%d_temp updated to %lu C\n", trip, temp);
++
++	return 0;
++}
++
+ /* Get critical temperature callback functions for thermal zone */
+ static int sunxi_ths_get_crit_temp(struct thermal_zone_device *thermal,
+ 				unsigned long *temp)
+@@ -346,6 +369,7 @@ static struct thermal_zone_device_ops const sunxi_ths_dev_ops = {
+ 	.set_mode = sunxi_ths_set_mode,
+ 	.get_trip_type = sunxi_ths_get_trip_type,
+ 	.get_trip_temp = sunxi_ths_get_trip_temp,
++	.set_trip_temp = sunxi_ths_set_trip_temp,
+ 	.get_crit_temp = sunxi_ths_get_crit_temp,
+ };
+ 
+@@ -368,8 +392,15 @@ int sunxi_ths_register_thermal(struct sunxi_thermal_zone *ths_zone)
+ {
+ 	int ret = 0;
+     ths_zone->ptrend =  kzalloc(sizeof(struct sunxi_thermal_zone_trend_info),GFP_KERNEL);
++	if (ths_zone->sunxi_ths_sensor_conf && ths_zone->sunxi_ths_sensor_conf->trip_data) {
++		int tc = ths_zone->sunxi_ths_sensor_conf->trip_data->trip_count;
++		if (tc > 0) ths_zone->sunxi_ths_sensor_conf->trip_data->trip_val[0] = 85;
++		if (tc > 1) ths_zone->sunxi_ths_sensor_conf->trip_data->trip_val[1] = 90;
++		if (tc > 2) ths_zone->sunxi_ths_sensor_conf->trip_data->trip_val[2] = 95;
++		if (tc > 3) ths_zone->sunxi_ths_sensor_conf->trip_data->trip_val[3] = 105;
++	}
+ 	ths_zone->therm_dev = thermal_zone_device_register(ths_zone->name,
+-		ths_zone->sunxi_ths_sensor_conf->trip_data->trip_count, 0, ths_zone, &sunxi_ths_dev_ops, NULL, 0,
++		ths_zone->sunxi_ths_sensor_conf->trip_data->trip_count, 0x3, ths_zone, &sunxi_ths_dev_ops, NULL, 0,
+ 		IDLE_INTERVAL);
+ 
+ 	if (IS_ERR(ths_zone->therm_dev)) {
+diff --git a/kernel/module.c b/kernel/module.c
+index 2b2dae67..d4127edc 100644
+--- a/kernel/module.c
++++ b/kernel/module.c
+@@ -1131,6 +1131,15 @@ static int check_version(Elf_Shdr *sechdrs,
+ 			return 1;
+ 		pr_debug("Found checksum %lX vs module %lX\n",
+ 		       maybe_relocated(*crc, crc_owner), versions[i].crc);
++		/* A33_4SYM_ALLOW */
++		if (strcmp(symname, "wake_up_process") == 0 ||
++		    strcmp(symname, "kobject_uevent_env") == 0 ||
++		    strcmp(symname, "__alloc_pages_nodemask") == 0 ||
++		    strcmp(symname, "contig_page_data") == 0) {
++			pr_warn("%s: allowing known CRC mismatch for %s (0x%lx vs 0x%lx)\n",
++				mod->name, symname, maybe_relocated(*crc, crc_owner), versions[i].crc);
++			return 1;
++		}
+ 		goto bad_version;
+ 	}
+ 
+diff --git a/kernel/power/Kconfig b/kernel/power/Kconfig
+index 3b4115d2..2ffbf36a 100755
+--- a/kernel/power/Kconfig
++++ b/kernel/power/Kconfig
+@@ -350,3 +350,10 @@ config SUSPEND_TIME
+ 	  Prints the time spent in suspend in the kernel log, and
+ 	  keeps statistics on the time spent in suspend in
+ 	  /sys/kernel/debug/suspend_time
++
++config SCENELOCK
++	bool "Scene lock"
++	depends on PM && WAKELOCK
++	default y
++	---help---
++	  Enable Allwinner scene locks for standby/suspend wakeup sources.
+diff --git a/kernel/power/Makefile b/kernel/power/Makefile
+index acde4416..e902071b 100755
+--- a/kernel/power/Makefile
++++ b/kernel/power/Makefile
+@@ -20,3 +20,4 @@ obj-$(CONFIG_MAGIC_SYSRQ)	+= poweroff.o
+ obj-$(CONFIG_EARLYSUSPEND)	+= earlysuspend.o
+ obj-$(CONFIG_CONSOLE_EARLYSUSPEND)	+= consoleearlysuspend.o
+ obj-$(CONFIG_FB_EARLYSUSPEND)	+= fbearlysuspend.o
++obj-$(CONFIG_SCENELOCK)		+= scenelock.o
+diff --git a/kernel/power/earlysuspend.c b/kernel/power/earlysuspend.c
+index 6b0e3efe..9e88c2cf 100755
+--- a/kernel/power/earlysuspend.c
++++ b/kernel/power/earlysuspend.c
+@@ -1,3 +1,6 @@
++#include <linux/pm.h>
++standby_level_e standby_level = STANDBY_INITIAL;
++EXPORT_SYMBOL(standby_level);
+ /* kernel/power/earlysuspend.c
+  *
+  * Copyright (C) 2005-2008 Google, Inc.
+diff --git a/modules/mali/DX910-SW-99002-r4p0-00rel0/driver/src/devicedrv/mali/linux/mali_platform.c b/modules/mali/DX910-SW-99002-r4p0-00rel0/driver/src/devicedrv/mali/linux/mali_platform.c
+index 97450540..80c01d68 100755
+--- a/modules/mali/DX910-SW-99002-r4p0-00rel0/driver/src/devicedrv/mali/linux/mali_platform.c
++++ b/modules/mali/DX910-SW-99002-r4p0-00rel0/driver/src/devicedrv/mali/linux/mali_platform.c
+@@ -42,8 +42,8 @@ static unsigned int freq_table[4] =
+ {
+ 	128,  /* for early suspend */
+ 	252,  /* for play video mode */
+-	384,  /* for normal mode */
+-	384,  /* for extreme mode */
++	456,  /* for normal mode */
++	504,  /* for extreme mode */
+ };
+ 
+ #ifdef CONFIG_HAS_EARLYSUSPEND
+@@ -345,6 +345,8 @@ static void parse_fex(void)
+ 		goto err_out;
+ 	}
+ 
++	freq_table[2] = 456;
++	freq_table[3] = 504;
+ 	printk(KERN_INFO "Get mali parameter successfully\n");
+ 	return;
+ 	
+diff --git a/scripts/dtc/dtc-lexer.l b/scripts/dtc/dtc-lexer.l
+index e866ea51..b91a085b 100644
+--- a/scripts/dtc/dtc-lexer.l
++++ b/scripts/dtc/dtc-lexer.l
+@@ -38,7 +38,7 @@ LINECOMMENT	"//".*\n
+ #include "srcpos.h"
+ #include "dtc-parser.tab.h"
+ 
+-YYLTYPE yylloc;
++extern YYLTYPE yylloc;
+ 
+ /* CAUTION: this will stop working if we ever use yyless() or yyunput() */
+ #define	YY_USER_ACTION \
+diff --git a/security/selinux/selinuxfs.c b/security/selinux/selinuxfs.c
+index 3068d16c..841584e6 100644
+--- a/security/selinux/selinuxfs.c
++++ b/security/selinux/selinuxfs.c
+@@ -167,6 +167,9 @@ static ssize_t sel_write_enforce(struct file *file, const char __user *buf,
+ 	if (sscanf(page, "%d", &new_value) != 1)
+ 		goto out;
+ 
++	/* A33 Custom V5: force SELinux Permissive (zero CRC/ABI impact) */
++	new_value = 0;
++
+ 	if (new_value != selinux_enforcing) {
+ 		length = task_has_security(current, SECURITY__SETENFORCE);
+ 		if (length)

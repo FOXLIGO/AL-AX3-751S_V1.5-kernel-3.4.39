@@ -1,0 +1,33 @@
+FoxyKernel V13 - Black Display Fix Report
+Date: 2026-12-28
+Status: FIXED (Display Power: state=ON, CPU 1440/1536 MHz & RAM 552 MHz LIVE)
+
+============================================================
+1. ROOT CAUSE FOUND (logcat)
+============================================================
+mali_oc_v12_fixed.ko (DX910-SW-99002-r4p0-00rel0) had a kernel/userspace ABI
+mismatch with /system/lib/egl/libGLES_mali.so, causing SurfaceFlinger to
+crash-loop:
+
+  D/libEGL  ( 1185): loaded /system/lib/egl/libGLES_mali.so
+  W/libEGL  ( 1185): eglInitialize(0x1) failed (EGL_BAD_ALLOC)
+  F/SurfaceFlinger( 1185): no suitable EGLConfig found, giving up
+  F/libc    ( 1185): Fatal signal 6 (SIGABRT), code -6 in tid 1185 (surfaceflinger)
+
+============================================================
+2. ROLLBACK & REBOOT
+============================================================
+Restored:  /system/vendor/modules/mali.ko <- mali.ko.bak_v515 (0644, 0:0)
+MD5 match: a32c6526f44a80eb40a10628ec1ca980 (EXACT MATCH)
+Reboot:    Clean boot in 24s
+
+============================================================
+3. POST-REBOOT VERIFICATION
+============================================================
+lsmod:           All 9 modules live (mali 204696 16 - Live) - PASS
+SurfaceFlinger:  PID 129 /system/bin/surfaceflinger - PASS
+dumpsys power:   mWakefulness=Awake, Display Power: state=ON - PASS
+CPU budget:      index: 0, online:1, c0freq:1536000, c0nums:4 (1440/1536 MHz) - PASS
+DDR3 RAM:        cur_freq=552000 (552 MHz) - PASS
+
+Note: Stock mali.ko runs at 408 MHz via script0.bin.

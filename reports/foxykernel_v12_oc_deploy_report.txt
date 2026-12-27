@@ -1,0 +1,58 @@
+FoxyKernel V12 Extreme OC - Deploy & Live Stress Test Report
+Date: 2026-12-28
+Status: ONLINE, STABLE, COOL (GPU rolled back to mali.ko.bak_v515)
+
+============================================================
+1. PHASE 1 BOOT & MODULE STATUS
+============================================================
+Kernel:        Linux version 3.4.39-FoxyKernel (foxy@foxligo) #16 SMP PREEMPT
+Boot time:     23s (initial), 27s (after mali.ko restore)
+DDR3 RAM:      cur_freq=552000, max_freq=552000, scaling_max_freq=552000 (ALL SYNCED)
+Deep sleep:    wake_lock empty (foxy_no_deep_sleep absent)
+Modules live:  gslX680, mc32x0, sw_device, sunxi_keyboard, sunxi_schw, mali, lcd, disp, nand (9/9)
+
+mali_oc_v12.ko: ROLLED BACK to mali.ko.bak_v515 (408 MHz)
+Reason (dmesg):
+  mali: no symbol version for sunxi_get_fb_addr_para
+  mali: Unknown symbol sunxi_get_fb_addr_para (err -22)
+Fix:
+  Rebuild mali_oc_v12.ko with KBUILD_EXTRA_SYMBOLS containing
+  sunxi_get_fb_addr_para's exact CRC from disp.ko.
+
+============================================================
+2. PHASE 2 LIVE STRESS TEST (CPU 1440 -> 1536 MHz)
+============================================================
+cpuinfo_max_freq:          1536000 (1536 MHz)
+Boot scaling_max_freq:     1440000 (1440 MHz)
+Boot scaling_cur_freq:     1440000 (1440 MHz)
+roomage after unlock:      roomage:0,0,0,0,1536000,4,0,0
+
+4-core stress test samples:
+  Sample 1: 1344000 kHz | 53 C
+  Sample 2: 1344000 kHz | 52 C
+  Sample 3: 1344000 kHz | 51 C
+Result: STABLE, ZERO CRASHES/FREEZES
+
+Root cause of 1344 MHz clamp:
+  script0.bin [dvfs_table] still has LV2_freq = 1344000000 as its highest
+  entry, so ARISC/cpufreq clamps scaling_max_freq back to 1344000.
+
+Restored after test:
+  roomage & scaling_max_freq -> 1440000
+
+============================================================
+3. EXACT 2 NEXT FIXES
+============================================================
+1. CPU 1440 / 1536 MHz:
+   Add 1536 MHz (1500 mV) & 1440 MHz (1440 mV) into script0.bin [dvfs_table]
+   on /dev/block/nanda so ARISC receives them at boot.
+2. GPU 456 / 504 MHz:
+   Rebuild mali_oc_v12.ko with sunxi_get_fb_addr_para CRC from disp.ko.
+
+============================================================
+4. BACKUPS & FALLBACKS
+============================================================
+- PC backup:       e:\tab work\backup\mali.ko.bak_v515
+- Device backup:   /system/vendor/modules/mali.ko.bak_v515
+- TWRP fallback:   /sdcard/boot_custom_v10.fex
+- PC untouched:    e:\tab work\builds\boot_custom_v10.fex

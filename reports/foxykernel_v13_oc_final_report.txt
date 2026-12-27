@@ -1,0 +1,43 @@
+FoxyKernel V13 Extreme OC - Final Live Verification Report
+Date: 2026-12-28
+Status: TOTAL SUCCESS - ALL PASS (1440 / 1536 MHz CPU + 456/504 MHz GPU + 552 MHz RAM)
+
+============================================================
+1. BUILD & SUNXI-BUDGET-COOLING VERIFICATION
+============================================================
+Image:   e:\tab work\builds\boot_custom_v13_oc.fex
+Size:    13,713,408 bytes (13.08 MB, < 16 MB PASS)
+Magic:   ANDROID!
+SHA256:  c2946b9fd03c46957469ca669f17417fa5073ee11722b086bd5021b37ae9879f
+Backups: boot_custom_v10.fex, boot_custom_v12_oc.fex, sunxi-cpu-budget-cooling.c.bak_v12
+
+sunxi-budget-cooling/online:
+  index: 0, online:1, c0freq:1536000, c0nums:4, c1freq:-1, c1nums:0, gputhrottle:0
+  index: 1, online:1, c0freq:1200000, c0nums:4, c1freq:-1, c1nums:0, gputhrottle:0
+  index: 2, online:1, c0freq:1008000, c0nums:4, c1freq:-1, c1nums:0, gputhrottle:0
+  index: 3, online:1, c0freq:648000,  c0nums:4, c1freq:-1, c1nums:0, gputhrottle:0
+
+============================================================
+2. LIVE 4-CORE CPU STRESS TEST RESULTS
+============================================================
+Test A (1440 MHz):
+  Sample 1: 1440000 kHz | 49 C
+  Sample 2: 1440000 kHz | 51 C
+  Sample 3: 1440000 kHz | 50 C
+  Peak Temp: 51 C | Status: PASS
+
+Test B (1536 MHz):
+  Sample 1: 1536000 kHz | 51 C
+  Sample 2: 1536000 kHz | 50 C
+  Sample 3: 1536000 kHz | 50 C
+  Peak Temp: 51 C | Status: PASS
+
+Restored after test: roomage & scaling_max_freq -> 1440000
+
+============================================================
+3. MODULES, RAM & DEEP SLEEP
+============================================================
+mali (mali_oc_v12_fixed.ko, 456/504 MHz): mali 199200 0 - Live (PASS)
+sunxi_keyboard:                            sunxi_keyboard 3085 0 - Live (PASS)
+DDR3 RAM (cur / max / scaling_max):        552000 / 552000 / 552000 (PASS)
+wake_lock:                                 empty (deep sleep intact - PASS)

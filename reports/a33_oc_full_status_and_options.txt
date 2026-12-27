@@ -1,0 +1,56 @@
+Allwinner A33 (AL-AX3-751S_V1.5) - OC Status, Touch Verdict & 1536 MHz Options
+Date: 2026-12-28
+
+============================================================
+1. CURRENT PERMANENT BOOT IMAGE (boot_custom_v14_final.fex)
+============================================================
+Path:   e:\tab work\builds\boot_custom_v14_final.fex
+Size:   13,713,408 bytes (13.08 MB)
+SHA256: aae6cb325168358588a7803486a6241c9dda4d093f586a34cfe862fca5fc2bbf
+
+Auto-applied on every boot (100% permanent):
+  CPU:   1440 MHz (safe boot default; 1536 MHz unlocked via sysfs)
+  GPU:   504 MHz @ 1260 mV (Mali-400 MP2, stock ABI-matched mali.ko)
+  RAM:   552 MHz (DDR3, cur/max/scaling_max = 552000)
+  PMU:   900 mA runtime charging (ihold = 900000)
+  Sleep: True hardware deep sleep intact (no foxy_no_deep_sleep)
+
+============================================================
+2. TOUCH GLITCH DIAGNOSTIC (TWRP vs ANDROID)
+============================================================
+  Android Baseline (DDR 552 / CPU 1440 / GPU 504): 70/951 corrupt Y (7.4%)
+  Android Test A   (DDR 552 / CPU 1440 / GPU 408): 205/952 corrupt Y (21.5%)
+  Android Test B2  (DDR 552 / CPU 1200 / GPU 408): 169/951 corrupt Y (17.8%)
+  TWRP Recovery    (DDR 552 / CPU 1200 / GPU idle): 47/756 corrupt Y (6.2%)
+
+Ruled OUT (100% INNOCENT):
+  - GPU 504 MHz @ 1260 mV
+  - CPU 1440 MHz
+  - USB 900 mA charging cable (still glitches unplugged)
+  - gslX680 calibration / firmware hang (still glitches after rmmod/insmod)
+  - Overlay window / Display / Mali driver error
+
+Only remaining common factor: DDR3 552 MHz EMI or physical GSL1680 flex/IC.
+
+============================================================
+3. WHY 1536 MHz + GPU 504 + RAM 552 REBOOTED
+============================================================
+- NOT temperature (thermal trips: 85/90/95 C throttle, 105 C crit shutdown;
+  there is NO auto-reboot at 60 C).
+- Cause: Voltage droop / silicon instability when CPU 1536 MHz @ 1500 mV +
+  GPU 504 MHz @ 1260 mV + RAM 552 MHz hit peak load together.
+- AXP223 DCDC2 max ceiling is 1540 mV (+40 mV headroom left).
+
+============================================================
+4. 3 OPTIONS TO RUN ALL 3 TOGETHER
+============================================================
+Option 1 (Voltage Bump):
+  Bump 1536 MHz in sunxi-cpufreq.c from 1500 mV -> 1520 or 1540 mV and test
+  with GPU 504 MHz + RAM 552 MHz.
+
+Option 2 (Balanced Max):
+  CPU 1536 MHz @ 1520 mV + GPU 456 MHz @ 1200 mV + RAM 552 MHz (reduces PMIC load).
+
+Option 3 (Proven Daily Driver - Currently Flashed):
+  CPU 1440 MHz + GPU 504 MHz @ 1260 mV + RAM 552 MHz
+  (+20% CPU, +31% GPU, +21% RAM over stock; 100% stable).

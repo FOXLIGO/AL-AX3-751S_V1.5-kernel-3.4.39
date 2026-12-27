@@ -1,0 +1,45 @@
+FoxyKernel V13 - Live Mali-400 MP2 GPU OC Report (Zero Binary Patch)
+Date: 2026-12-28
+Status: TOTAL SUCCESS - TRIPLE-CROWN LIVE (CPU 1536 / GPU 504 / RAM 552 MHz)
+
+============================================================
+1. AUDIT DISCOVERY (mali.ko.bak_v515)
+============================================================
+Disassembly of dvfs_manual_store (0x5580) confirmed stock mali.ko.bak_v515
+has NO upper frequency cap and exposes live writable (0666) sysfs nodes:
+  /sys/devices/platform/mali-utgard.0/dvfs/manual
+  /sys/devices/platform/mali-utgard.0/dvfs/voltage
+
+No binary patch was needed -> 100% stock ABI preserved, mali.ko.bak_v515 untouched.
+
+============================================================
+2. LIVE GPU OC VERIFICATION - PASS
+============================================================
+Test 1: 456 MHz @ 1200 mV
+  manual / android: 456 MHz / 456 MHz
+  SurfaceFlinger:   PID 129 (OK)
+  Display Power:    state=ON
+
+Test 2: 504 MHz @ 1260 mV
+  manual / android: 504 MHz / 504 MHz
+  SurfaceFlinger:   PID 129 (OK)
+  Display Power:    state=ON
+  Temp:             52 C
+
+dmesg proof:
+  <4>[    3.312012] Mali: Set gpu frequency to 384 MHz
+  <4>[   17.991480] Mali: Set gpu frequency to 408 MHz
+  <4>[  977.041890] Mali: Set gpu frequency to 456 MHz
+  <4>[  988.093394] Mali: Set gpu frequency to 504 MHz
+
+Zero EGL_BAD_ALLOC, zero crashes.
+
+============================================================
+3. FULL TRIPLE-CROWN LIVE STATUS
+============================================================
+CPU:     1440 / 1536 MHz (index: 0, online:1, c0freq:1536000, c0nums:4) - PASS
+GPU:     504 MHz @ 1260 mV (Mali-400 MP2) - PASS
+RAM:     552 MHz (cur_freq=552000) - PASS
+Display: mWakefulness=Awake, Display Power: state=ON - PASS
+
+Note: Live sysfs resets to 408 MHz on reboot until added to sbin/a33_roomage.sh.

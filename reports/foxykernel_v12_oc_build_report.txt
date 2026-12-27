@@ -1,0 +1,68 @@
+FoxyKernel V12 Extreme OC - Build Report
+Date: 2026-12-28
+Status: COMPILED & PACKED (NOT FLASHED)
+
+============================================================
+1. CPU DVFS & THERMAL PATCHES
+============================================================
+Backups saved: .bak_v515
+
+drivers/cpufreq/sunxi-cpufreq.c:
+  - Expanded dvfs_table_syscfg[16] -> dvfs_table_syscfg[18]
+  - Added operating points (safe under AXP223 1540 mV limit):
+      1440 MHz @ 1440 mV (DCDC2)
+      1536 MHz @ 1500 mV (DCDC2)
+  - Overrode sys_config cap in __init_freq_syscfg():
+      cpuinfo_max_freq = 1536000 (1536 MHz, selectable via sysfs)
+      scaling_max_freq = 1440000 (1440 MHz, safe boot default)
+
+drivers/thermal/sunxi-thermal.c:
+  - Trip points set in sunxi_ths_register_zone():
+      trip_val[0] = 85 C
+      trip_val[1] = 90 C
+      trip_val[2] = 95 C
+      trip_val[3] = 105 C (critical shutdown)
+
+============================================================
+2. MALI-400 MP2 GPU OC PATCH
+============================================================
+Driver: External module (modules/mali/DX910-SW-99002-r4p0-00rel0/driver/src/devicedrv/mali)
+File patched: linux/mali_platform.c (backup: mali_platform.c.bak_v515)
+  - freq_table[2] (normal mode):  384 -> 456 MHz
+  - freq_table[3] (extreme mode): 384 -> 504 MHz
+  - Bypassed script_parser 384/408 MHz cap inside parse_fex()
+
+Output module:
+  Path:   e:\tab work\builds\mali_oc_v12.ko
+  Size:   313,307 bytes
+  SHA256: 98bad564d35b04b3b3ff2ad61db97377f973df9f489fca0cef72ca2193fdca74
+  Deploy: Push to /system/vendor/modules/mali.ko (0644, root:root)
+
+============================================================
+3. RAMDISK CLEANUP (sbin/a33_roomage.sh)
+============================================================
+  - roomage updated:          0 0 0 0 1344000 4 0 0 -> 0 0 0 0 1440000 4 0 0
+  - scaling_max_freq updated: 1344000 -> 1440000
+  - Added DDR sync line:
+      echo 552000 > /sys/devices/platform/sunxi-ddrfreq/devfreq/sunxi-ddrfreq/scaling_max_freq 2>/dev/null
+
+============================================================
+4. PACKED BOOT IMAGE & INTEGRITY
+============================================================
+boot_custom_v12_oc.fex:
+  Path:        e:\tab work\builds\boot_custom_v12_oc.fex
+  Size:        13,713,408 bytes (13.08 MB, < 16 MB PASS)
+  Magic:       ANDROID!
+  Kernel:      uncompressed arch/arm/boot/Image (9,502,720 bytes)
+  Ramdisk:     ramdisk_v12.cpio.gz (4,207,671 bytes)
+  SHA256:      c4e8040ce5a70dca1606a49fcc3f2f5b64a164f0c340a656240845e58d471ea6
+
+boot_custom_v10.fex (UNTOUCHED):
+  Path:        e:\tab work\builds\boot_custom_v10.fex
+  Size:        13,713,408 bytes
+  SHA256:      a47fcb2fb824bfa4d9c05af9b35f54ce8c1d93104bc25e8adb1dc124ec65553e
+
+Preserved:
+  - CONFIG_SCENELOCK=y
+  - foxy@foxligo branding
+  - Full A33 hardware deep sleep (arch/arm/mach-sunxi/pm/standby/)

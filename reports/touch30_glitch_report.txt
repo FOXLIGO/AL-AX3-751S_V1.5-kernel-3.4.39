@@ -1,0 +1,67 @@
+Allwinner A33 (gslX680) - 30-Second Touch Glitch Diagnostic Report
+Date: 2026-12-28
+Device: /dev/input/event5 ("gslX680", X: 0..800, Y: 0..480)
+Raw files:
+  e:\tab work\work\touch30.txt       (602,112 bytes)
+  e:\tab work\work\touch30_dmesg.txt (65,447 bytes)
+
+============================================================
+1. GETEVENT SUMMARY
+============================================================
+Total X/Y pairs:                    1,171
+X range:                            129..704 (of 0..800)
+Y range:                            219..450 (of 0..480)
+Max simultaneous touches in frame:  2
+Unique tracking IDs:                2 (ID 2: 616, ID 1: 555)
+Big coordinate jumps (>150X/>100Y): 19
+
+Sample jumps:
+  (144, 424) -> (704, 282)
+  (129, 365) -> (662, 384)
+  (662, 384) -> (129, 402)
+  (528, 384) -> (204, 378)
+  (455, 319) -> (294, 320)
+  (294, 320) -> (455, 319)
+  (455, 319) -> (233, 318)
+  (233, 318) -> (455, 319)
+  (455, 319) -> (187, 316)
+  (187, 316) -> (455, 319)
+
+X-zone density (0..800 in 100px bands - NO dead zone):
+  X   0-100:    0
+  X 100-200:  294
+  X 200-300:  131
+  X 300-400:  118
+  X 400-500:  133
+  X 500-600:  200
+  X 600-700:  266
+  X 700-800:   29
+
+Y-zone density (0..480 in 80px bands):
+  Y   0- 80:    0
+  Y  80-160:    0
+  Y 160-240:   19
+  Y 240-320:  122
+  Y 320-400:  693
+  Y 400-480:  337
+
+============================================================
+2. DMESG tp-gsl SUMMARY
+============================================================
+Total tp-gsl lines:             951
+Normal Y:                       881
+Corrupt Y >= 16384 (0x4000):     70 (7.4%)
+
+============================================================
+3. ROOT CAUSE & NEXT STEP
+============================================================
+- NO dead zone and NO overlay blocking the middle screen.
+- Pure high-frequency EMI / switching noise hitting GSL1680 sense lines,
+  spawning a phantom 2nd touch (ID 2) on the same Y row (316..320) while
+  corrupting Y with bit 14 (+16384 / 0x4000).
+- Suspect noise sources:
+    1. USB 900 mA charging ripple
+    2. GPU 504 MHz @ 1260 mV (DCDC3 switching noise)
+    3. CPU 1440 MHz + RAM 552 MHz
+- Next test: Drop GPU live from 504 MHz @ 1260 mV -> 408 MHz @ 1100 mV
+  (and test unplugged vs plugged) to confirm which rail induces the noise.

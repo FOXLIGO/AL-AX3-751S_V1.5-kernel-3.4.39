@@ -1,0 +1,33 @@
+FoxyKernel V14 FINAL - Permanent Triple-Crown Verification Report
+Date: 2026-12-28
+Status: TOTAL SUCCESS - ALL PASS (CPU 1440/1536 + GPU 504 + RAM 552 MHz)
+
+============================================================
+1. BUILD & FLASH
+============================================================
+Image:    e:\tab work\builds\boot_custom_v14_final.fex
+Size:     13,713,408 bytes (13.08 MB, < 16 MB PASS)
+Magic:    ANDROID!
+SHA256:   aae6cb325168358588a7803486a6241c9dda4d093f586a34cfe862fca5fc2bbf
+Flashed:  /dev/block/nandc (3348 records in 1.000s)
+
+Untouched:
+  - boot_custom_v10.fex
+  - boot_custom_v12_oc.fex
+  - boot_custom_v13_oc.fex
+  - /system/vendor/modules/mali.ko (stock ABI-matched mali.ko.bak_v515)
+
+============================================================
+2. LIVE POST-REBOOT VERIFICATION (AUTOMATIC)
+============================================================
+Display & SurfaceFlinger: mWakefulness=Awake, Display Power: state=ON, PID 129 (PASS)
+GPU (Mali-400 MP2):       504 MHz @ 1260 mV (auto-applied at t=27.07s) (PASS)
+CPU (Quad-Core A7):       scaling_max_freq=1440000, c0freq:1536000 unlocked (PASS)
+RAM (DDR3):               cur/max/scaling_max = 552000 / 552000 / 552000 (PASS)
+Modules:                  mali 204696 16 - Live, sunxi_keyboard 3085 0 - Live (PASS)
+Deep Sleep:               No foxy_no_deep_sleep in wake_lock (PASS)
+
+dmesg GPU timeline:
+  <4>[    3.142278] Mali: Set gpu frequency to 384 MHz
+  <4>[   17.650407] Mali: Set gpu frequency to 408 MHz
+  <4>[   27.070122] Mali: Set gpu frequency to 504 MHz
